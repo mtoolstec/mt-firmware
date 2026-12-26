@@ -108,7 +108,7 @@ static const uint8_t AREF = PIN_AREF;
 #define PIN_SERIAL1_TX (16)
 
 #if defined(GAT562_FLIPPER_UART)
-// N01 routes module UART1 through U3 to the Flipper. SerialModule uses Serial2.
+// The carrier routes module UART1 through U3 to the Flipper. SerialModule uses Serial2.
 #define PIN_SERIAL2_RX (19) // measured pad 16 via R3
 #define PIN_SERIAL2_TX (20) // measured pad 15 via R4
 #define PIN_BUZZER 33       // P1.01, module pad 24 drives Q1 for BZ1

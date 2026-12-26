@@ -1,11 +1,11 @@
-# GAT562 N01 for Flipper Zero
+# GAT562 for Flipper Zero
 
-This community target builds Meshtastic 2.8.4 for the GAT562 RF40 N01 carrier. It uses the shared GAT562 board definition and the RAK4631 compatibility identifier. Select `gat562_flipper_uart` when building for this board.
+This community target builds Meshtastic 2.8.4 for the GAT562 RF40 carrier for Flipper Zero. It uses the shared GAT562 board definition and the RAK4631 compatibility identifier. Select `gat562_flipper_uart` when building for this board.
 
 ## Build with PlatformIO Core
 
 ```sh
-git clone --recurse-submodules -b gat562-flipper-n01 https://github.com/mtoolstec/mt-firmware.git
+git clone --recurse-submodules -b gat562-flipper-zero https://github.com/mtoolstec/mt-firmware.git
 cd mt-firmware
 pio run -e gat562_flipper_uart
 ```

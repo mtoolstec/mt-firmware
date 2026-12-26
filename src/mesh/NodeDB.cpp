@@ -1600,7 +1600,7 @@ void NodeDB::installDefaultModuleConfig()
 #if defined(GAT562_FLIPPER_UART)
     // Dedicated Flipper UART on the GAT562 module. This is the SerialModule
     // peripheral, so the console serial port and Bluetooth Phone API remain
-    // available. RX/TX are the MCU GPIO numbers from the N01 pinout.
+    // available. RX/TX are the MCU GPIO numbers from the Flipper Zero module pinout.
     moduleConfig.serial.enabled = true;
     moduleConfig.serial.rxd = PIN_SERIAL2_RX;
     moduleConfig.serial.txd = PIN_SERIAL2_TX;
@@ -3087,7 +3087,7 @@ void NodeDB::loadFromDisk()
         }
     }
 #if defined(GAT562_FLIPPER_UART)
-    // Correct the previous N01 mapping before SerialModule starts driving R3.
+    // Correct the previous UART mapping before SerialModule starts driving R3.
     if (moduleConfig.serial.rxd == 20 && moduleConfig.serial.txd == 19) {
         moduleConfig.serial.rxd = PIN_SERIAL2_RX;
         moduleConfig.serial.txd = PIN_SERIAL2_TX;
