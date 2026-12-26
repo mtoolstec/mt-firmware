@@ -1597,6 +1597,21 @@ void NodeDB::installDefaultModuleConfig()
     moduleConfig.has_mqtt = true;
     moduleConfig.has_range_test = true;
     moduleConfig.has_serial = true;
+#if defined(GAT562_FLIPPER_UART)
+    // Dedicated Flipper UART on the GAT562 module. This is the SerialModule
+    // peripheral, so the console serial port and Bluetooth Phone API remain
+    // available. RX/TX are the MCU GPIO numbers from the N01 pinout.
+    moduleConfig.serial.enabled = true;
+    moduleConfig.serial.rxd = PIN_SERIAL2_RX;
+    moduleConfig.serial.txd = PIN_SERIAL2_TX;
+    // Use the Meshtastic StreamAPI so a Flipper client can receive FromRadio
+    // protobuf frames containing packets, node info, configuration and metadata.
+    moduleConfig.serial.mode = meshtastic_ModuleConfig_SerialConfig_Serial_Mode_PROTO;
+    moduleConfig.serial.baud = meshtastic_ModuleConfig_SerialConfig_Serial_Baud_BAUD_115200;
+    moduleConfig.serial.timeout = 250;
+    moduleConfig.serial.echo = false;
+    moduleConfig.serial.override_console_serial_port = false;
+#endif
     moduleConfig.has_store_forward = true;
     moduleConfig.has_telemetry = true;
     moduleConfig.has_external_notification = true;
@@ -3071,6 +3086,13 @@ void NodeDB::loadFromDisk()
             LOG_INFO("Loaded saved moduleConfig v%d", moduleConfig.version);
         }
     }
+#if defined(GAT562_FLIPPER_UART)
+    // Correct the previous N01 mapping before SerialModule starts driving R3.
+    if (moduleConfig.serial.rxd == 20 && moduleConfig.serial.txd == 19) {
+        moduleConfig.serial.rxd = PIN_SERIAL2_RX;
+        moduleConfig.serial.txd = PIN_SERIAL2_TX;
+    }
+#endif
 #if !MESHTASTIC_EXCLUDE_BEACON
     // userPrefs and a config already in flash never pass through set_module_config
     MeshBeaconModule::sanitizeConfig(moduleConfig.mesh_beacon);
