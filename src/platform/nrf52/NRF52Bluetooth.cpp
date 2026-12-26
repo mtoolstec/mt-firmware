@@ -410,7 +410,7 @@ void NRF52Bluetooth::setup()
             // setPIN() rejects anything but exactly 6 digits, so a PIN like 012345 needs its leading zero.
             char pinString[12];
             snprintf(pinString, sizeof(pinString), "%06lu", (unsigned long)config.bluetooth.fixed_pin);
-            LOG_INFO("Bluetooth pin set to '%s'", pinString);
+            LOG_INFO("Bluetooth fixed PIN configured");
             Bluefruit.Security.setPIN(pinString);
         } else {
             // No static passkey: the SoftDevice generates a fresh one for each pairing, which also lets it
@@ -526,9 +526,7 @@ void NRF52Bluetooth::onConnectionSecured(uint16_t conn_handle)
 }
 bool NRF52Bluetooth::onPairingPasskey(uint16_t conn_handle, uint8_t const passkey[6], bool match_request)
 {
-    char passkey1[4] = {passkey[0], passkey[1], passkey[2], '\0'};
-    char passkey2[4] = {passkey[3], passkey[4], passkey[5], '\0'};
-    LOG_INFO("BLE pair process started with passkey %s %s", passkey1, passkey2);
+    LOG_INFO("BLE pairing started");
     powerFSM.trigger(EVENT_BLUETOOTH_PAIR);
 
     // Get passkey as string

@@ -371,6 +371,9 @@ ExternalNotificationModule::ExternalNotificationModule()
         if (inputBroker) // put our callback in the inputObserver list
             inputObserver.observe(inputBroker);
 #endif
+    }
+    // Keep the local ringtone query accurate even while notifications are off.
+    {
 #if !MESHTASTIC_EXCLUDE_RTTTL
         bool hasSavedRingtone = false;
 #ifdef FSCom
@@ -386,7 +389,8 @@ ExternalNotificationModule::ExternalNotificationModule()
             strncpy(rtttlConfig.ringtone, USERPREFS_RINGTONE_RTTTL, sizeof(rtttlConfig.ringtone));
         }
 #endif
-
+    }
+    if (moduleConfig.external_notification.enabled) {
         LOG_INFO("Init External Notification Module");
 
         output = moduleConfig.external_notification.output ? moduleConfig.external_notification.output
@@ -608,7 +612,7 @@ AdminMessageHandleResult ExternalNotificationModule::handleAdminMessageForModule
 
     case meshtastic_AdminMessage_set_ringtone_message_tag:
         LOG_INFO("Client setting ringtone");
-        this->handleSetRingtone(request->set_canned_message_module_messages);
+        this->handleSetRingtone(request->set_ringtone_message);
         result = AdminMessageHandleResult::HANDLED;
         break;
 #endif
@@ -636,12 +640,17 @@ void ExternalNotificationModule::handleSetRingtone(const char *from_msg)
 
     if (*from_msg) {
         changed |= strcmp(rtttlConfig.ringtone, from_msg);
-        strncpy(rtttlConfig.ringtone, from_msg, sizeof(rtttlConfig.ringtone));
-        LOG_INFO("*** from_msg.text:%s", from_msg);
     }
 
     if (changed) {
-        nodeDB->saveProto(rtttlConfigFile, meshtastic_RTTTLConfig_size, &meshtastic_RTTTLConfig_msg, &rtttlConfig);
+        meshtastic_RTTTLConfig next = {};
+        strncpy(next.ringtone, from_msg, sizeof(next.ringtone) - 1);
+        if (nodeDB->saveProto(rtttlConfigFile, meshtastic_RTTTLConfig_size, &meshtastic_RTTTLConfig_msg, &next) &&
+            nodeDB->loadProto(rtttlConfigFile, meshtastic_RTTTLConfig_size, sizeof(next), &meshtastic_RTTTLConfig_msg, &next) ==
+                LoadFileResult::LOAD_SUCCESS &&
+            !strcmp(next.ringtone, from_msg)) {
+            rtttlConfig = next;
+        }
     }
 }
 #endif
